@@ -9,950 +9,747 @@
 <meta property="og:description" content="AI engineer at Keeper. Fine-tuned a vision model that beat a frontier LLM (0.775 vs 0.676), cut vector search cost ~94%, and builds Iterate AI, an ML experiment agent on PyPI." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+<script>/* Marks that JS runs, which is the only thing that lets the CSS hide content.
+   The timer is the floor: if everything below this line fails to parse or run,
+   the page still shows in full within 3s. */
+document.documentElement.className += " js";
+setTimeout(function () {
+  if (window.__revealLive) return;   /* the observer is delivering; leave it alone */
+  var n = document.querySelectorAll(".reveal"), i = 0;
+  for (; i < n.length; i++) n[i].classList.add("in");
+}, 3000);</script>
 <style>
   :root {
-    --bg: #ffffff;
+    /* ink: two text tiers only, both clear WCAG AA on every surface used */
+    --ink:        #0b1d3a;   /* 16.79:1 on #fff, 14.84:1 on --bg-3 */
+    --ink-dim:    #5d6b88;   /*  5.35:1 on #fff,  4.73:1 on --bg-3 (the thinnest case) */
+    --accent:     #1e3a8a;   /* 10.36:1 on #fff,  9.15:1 on --bg-3 */
+    --accent-soft: rgba(30,58,138,.07);
+
+    --bg:   #ffffff;
     --bg-2: #f7f9fc;
     --bg-3: #eef1f7;
-    --ink: #0b1d3a;
-    --ink-dim: #5d6b88;
-    --ink-faint: #a8b1c4;
-    --line: rgba(11, 29, 58, 0.10);
-    --line-strong: rgba(11, 29, 58, 0.22);
-    --accent: #1e3a8a;
-    --accent-soft: rgba(30, 58, 138, 0.08);
-    --sans: 'Inter', system-ui, sans-serif;
+
+    /* two hairlines: decorative and structural. no dashed. */
+    --line:        rgba(11,29,58,.11);
+    --line-strong: rgba(11,29,58,.20);
+    --line-control: rgba(11,29,58,.52); /* 3.51:1 on #fff, 3.40:1 on --bg-3; WCAG 1.4.11 wants 3:1 */
+
+    --sans:    'Inter', system-ui, sans-serif;
     --display: 'Instrument Serif', 'Times New Roman', serif;
-    --mono: 'JetBrains Mono', monospace;
-    --rail: 320px;
+    --mono:    'JetBrains Mono', ui-monospace, monospace;
+
+    /* type: four text sizes, three display clamps */
+    --t-xs: 11px;
+    --t-sm: 13px;
+    --t-md: 15px;
+    --t-lg: 17px;
+    --d-xs: 19px;
+    --d-sm: clamp(24px, 2.4vw, 32px);
+    --d-md: clamp(32px, 4vw, 52px);
+    --d-lg: clamp(46px, 6.4vw, 92px);
+
+    /* tracking: three values */
+    --tr-label: .12em;
+    --tr-tight: -.02em;
+    --tr-wide: .02em;
+
+    /* spacing: 4px rhythm, eight steps */
+    --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px; --s7: 48px; --s8: 80px;
+
+    --r:  8px;
+    --r-pill: 999px;
+    --head-h: 60px;
+    --maxw: 1180px;
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  body { overflow-x: hidden; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: var(--t-lg); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
   a { color: inherit; text-decoration: none; }
   ::selection { background: var(--accent); color: #fff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
-  /* ---------- Subtle background grid only ---------- */
-  .bg-grid {
-    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .5;
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 80px 80px;
-    mask-image: radial-gradient(ellipse at 50% 30%, black 0%, transparent 80%);
-  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--s7); }
+  @media (max-width: 720px) { .wrap { padding: 0 var(--s5); } }
+  @media (max-width: 480px) { .wrap { padding: 0 var(--s4); } }
 
-  /* ---------- Shell ---------- */
-  .shell {
-    position: relative; z-index: 5;
-    display: grid; grid-template-columns: var(--rail) 1fr;
-    min-height: 100vh; max-width: 1560px; margin: 0 auto;
-  }
-  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
-
-  /* ---------- Left rail ---------- */
-  .rail {
-    position: sticky; top: 0; align-self: start;
-    height: 100vh; padding: 32px 28px;
-    border-right: 1px solid var(--line);
+  /* ---------- Header: slim, opaque, one line ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
     background: var(--bg);
-    display: flex; flex-direction: column; gap: 24px;
-    overflow-y: auto;
+    border-bottom: 1px solid var(--line);
   }
-  @media (max-width: 980px) { .rail { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--line); } }
-
-  .r-id { display: flex; align-items: center; gap: 14px; }
-  .r-mark {
-    width: 44px; height: 44px; border-radius: 50%;
-    background: var(--accent); color: #fff; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--display); font-style: italic; font-size: 22px;
+  .topbar .wrap {
+    height: var(--head-h);
+    display: flex; align-items: center; gap: var(--s5);
   }
-  .r-name { font-family: var(--display); font-size: 22px; line-height: 1.1; letter-spacing: -.01em; color: var(--ink); }
-  .r-name em {
-    display: block; font-family: var(--mono); font-style: normal;
-    font-size: 10.5px; color: var(--ink-dim); letter-spacing: .14em;
-    text-transform: uppercase; margin-top: 4px;
-  }
-
-  .r-status {
-    padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
-    display: flex; align-items: center; gap: 12px;
-  }
-  .r-status .pulse {
-    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
-    box-shadow: 0 0 0 0 var(--accent-soft); animation: pulse 1.8s infinite;
-  }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 var(--accent-soft); }
-    70% { box-shadow: 0 0 0 10px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
-  }
-  .r-status .txt { font-family: var(--mono); font-size: 11px; color: var(--ink); letter-spacing: .04em; }
-  .r-status .txt span { display: block; color: var(--ink-faint); font-size: 10px; margin-top: 2px; letter-spacing: .12em; text-transform: uppercase; }
-
-  .r-section { display: flex; flex-direction: column; gap: 8px; }
-  .r-label { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 4px; }
-
-  .r-nav { display: flex; flex-direction: column; gap: 2px; }
-  .r-nav a {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px; border-radius: 8px;
-    font-family: var(--mono); font-size: 12px; color: var(--ink-dim); letter-spacing: .04em;
-    transition: all .18s; border: 1px solid transparent;
-  }
-  .r-nav a:hover, .r-nav a.active { color: var(--ink); background: var(--accent-soft); }
-  .r-nav a .num { color: var(--ink-faint); font-size: 10px; }
-
-  .r-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); line-height: 1.7; }
-  .r-meta div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line); }
-  .r-meta div:last-child { border-bottom: none; }
-  .r-meta div b { color: var(--ink); font-weight: 500; }
-
-  .r-socials { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-  .r-soc {
-    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center;
-    height: 38px; border-radius: 8px; border: 1px solid var(--line);
-    font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--ink-dim); transition: all .18s;
-  }
-  .r-soc:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
-
-  .r-cta {
-    margin-top: auto;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 18px; border-radius: 10px;
+  .brand { display: flex; align-items: center; gap: var(--s3); margin-right: auto; min-width: 0; }
+  .brand .mark {
+    width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
     background: var(--accent); color: #fff;
-    font-family: var(--mono); font-size: 12px; letter-spacing: .04em;
-    transition: all .25s;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--display); font-style: italic; font-size: var(--t-md);
   }
-  .r-cta:hover { background: var(--ink); }
+  .brand .who { font-family: var(--display); font-size: var(--d-xs); letter-spacing: var(--tr-tight); white-space: nowrap; }
+  .brand .role {
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-label); text-transform: uppercase; white-space: nowrap;
+  }
+  @media (max-width: 860px) { .brand .role { display: none; } }
 
-  /* ---------- Main ---------- */
-  .main { padding: 0 56px 80px; min-width: 0; }
-  @media (max-width: 980px) { .main { padding: 0 28px 60px; } }
-  @media (max-width: 560px) { .main { padding: 0 20px 60px; } }
+  .topnav { display: flex; gap: var(--s5); }
+  .topnav a {
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-label); text-transform: uppercase;
+    padding: var(--s1) 0; border-bottom: 1px solid transparent;
+  }
+  .topnav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+  @media (max-width: 860px) {
+    .topbar .wrap { gap: var(--s4); }
+    .topnav {
+      gap: var(--s4); overflow-x: auto; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch; margin-left: auto;
+    }
+    .topnav::-webkit-scrollbar { display: none; }
+    .topnav a { white-space: nowrap; }
+    .brand { margin-right: 0; }
+    .brand .who { overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 560px) { .brand .who { display: none; } }
 
-  /* ---------- Top status bar ---------- */
-  .top {
-    position: sticky; top: 0; z-index: 30;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 0; gap: 16px;
-    font-family: var(--mono); font-size: 11px; color: var(--ink-faint); letter-spacing: .14em;
-    background: linear-gradient(180deg, var(--bg) 60%, transparent);
+  .avail {
+    display: flex; align-items: center; gap: var(--s2); flex: 0 0 auto;
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-label); text-transform: uppercase; white-space: nowrap;
   }
-  .top .now { display: flex; align-items: center; gap: 14px; }
-  .top .now b { color: var(--ink); font-weight: 500; }
-  .top .now .sep { color: var(--ink-faint); }
-  .top .ver { display: flex; align-items: center; gap: 10px; }
-  .top .chip {
-    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line);
-    color: var(--ink-dim);
+  .avail .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+  @media (max-width: 420px) { .avail .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+  /* ---------- Shared section furniture ---------- */
+  section { scroll-margin-top: calc(var(--head-h) + var(--s5)); }
+  .section { padding-top: var(--s8); }
+  .sec-head {
+    padding-bottom: var(--s5); margin-bottom: var(--s7);
+    border-bottom: 1px solid var(--line);
   }
-  .top .chip.live { color: var(--accent); border-color: color-mix(in oklab, var(--accent) 35%, transparent); }
+  .sec-num {
+    display: block;
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-label); text-transform: uppercase; margin-bottom: var(--s3);
+  }
+  .sec-title {
+    font-family: var(--display); font-weight: 400;
+    font-size: var(--d-md); line-height: 1; letter-spacing: var(--tr-tight);
+  }
+  .sec-title em { font-style: normal; color: var(--accent); }
 
   /* ---------- Hero ---------- */
-  .hero { padding: 48px 0 24px; position: relative; }
-
-  .hero-tag {
-    display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px;
-    border: 1px solid var(--line); border-radius: 999px;
-    font-family: var(--mono); font-size: 11px; color: var(--ink-dim); letter-spacing: .14em; text-transform: uppercase;
-    margin-bottom: 28px;
-  }
-  .hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-
+  .hero { padding-top: var(--s8); }
   .hero-name {
-    font-family: var(--display); font-weight: 400; color: var(--ink);
-    font-size: clamp(72px, 11vw, 200px); line-height: .88; letter-spacing: -.03em;
+    font-family: var(--display); font-weight: 400;
+    font-size: var(--d-lg); line-height: .95; letter-spacing: var(--tr-tight);
   }
-  .hero-name .row { display: block; }
-  .hero-name .row2 { font-style: normal; }
-
   .hero-role {
-    margin-top: 36px;
-    font-family: var(--display); font-weight: 400; font-style: italic;
-    font-size: clamp(22px, 2.4vw, 30px); line-height: 1.35; letter-spacing: -.01em;
-    color: var(--ink-dim); max-width: 740px; text-wrap: pretty;
+    margin-top: var(--s5); max-width: 62ch;
+    font-size: var(--t-lg); line-height: 1.55; color: var(--ink-dim); text-wrap: pretty;
   }
-  /* Bold tags inside body prose render at normal weight */
-  .hero-role b, .a-prose p b, .ps-desc b, .a-lede b, .c-sub b {
-    font-weight: inherit; font-style: inherit; color: inherit;
-  }
-
-  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
+  .hero-role b { font-weight: 500; color: var(--ink); }
+  .hero-actions { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s5); }
   .btn {
-    display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px;
-    border-radius: 999px; font-family: var(--mono); font-size: 12px; letter-spacing: .04em;
-    transition: all .22s; cursor: pointer;
+    display: inline-flex; align-items: center; gap: var(--s2);
+    padding: var(--s3) var(--s5); border-radius: var(--r-pill);
+    font-family: var(--mono); font-size: var(--t-sm); letter-spacing: var(--tr-wide);
+    transition: background .2s, color .2s, border-color .2s;
   }
-  .btn-pri { background: var(--ink); color: var(--bg); border: none; }
-  .btn-pri:hover { background: var(--accent); }
-  .btn-out { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
-  .btn-out:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn-pri { background: var(--ink); color: var(--bg); border: 1px solid var(--ink); }
+  .btn-out { background: transparent; color: var(--ink); border: 1px solid var(--line-control); }
 
-  /* ---------- Hero stat strip ---------- */
   .stat-strip {
-    margin-top: 64px;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
-    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    margin-top: var(--s6);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
   }
-  @media (max-width: 720px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
-  .stat {
-    padding: 22px 24px; border-right: 1px solid var(--line);
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .stat:last-child { border-right: none; }
-  @media (max-width: 720px) {
-    .stat:nth-child(2n) { border-right: none; }
-    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  }
+  .stat { padding: var(--s5) var(--s5) var(--s5) 0; }
+  .stat + .stat { border-left: 1px solid var(--line); padding-left: var(--s5); }
   .stat .v {
-    font-family: var(--display); font-size: 44px; font-weight: 400; line-height: 1; letter-spacing: -.02em;
-    color: var(--ink);
+    font-family: var(--display); font-size: var(--d-sm); line-height: 1;
+    letter-spacing: var(--tr-tight); color: var(--ink);
   }
   .stat .l {
-    font-family: var(--mono); font-size: 10.5px; color: var(--ink-dim);
-    letter-spacing: .14em; text-transform: uppercase;
+    display: block; margin-top: var(--s2);
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-label); text-transform: uppercase; line-height: 1.5;
+  }
+  @media (max-width: 760px) {
+    .stat-strip { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2n) { border-left: 1px solid var(--line); padding-left: var(--s5); }
+    .stat:nth-child(2n+1) { border-left: none; padding-left: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   }
 
-  /* ---------- Section heads ---------- */
-  .section { padding: 120px 0 0; }
-  .sec-head {
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-    padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 48px;
+  /* ---------- Identity ---------- */
+  .about-row { display: grid; grid-template-columns: 1fr 320px; gap: var(--s7); align-items: start; }
+  @media (max-width: 920px) {
+    .about-row { grid-template-columns: 1fr; gap: var(--s6); }
+    .a-card { max-width: 320px; }   /* the source avatar is 460px; never upscale it */
   }
-  .sec-titlewrap { display: flex; flex-direction: column; gap: 10px; }
-  .sec-num {
-    font-family: var(--mono); font-size: 11px; color: var(--ink-faint);
-    letter-spacing: .2em; text-transform: uppercase;
-    display: flex; align-items: center; gap: 12px;
-  }
-  .sec-num::before { content: ''; width: 22px; height: 1px; background: var(--ink-dim); }
-  .sec-title {
-    font-family: var(--display); font-weight: 400; color: var(--ink);
-    font-size: clamp(40px, 5.4vw, 80px); line-height: .95; letter-spacing: -.025em;
-  }
-  .sec-title em { font-style: normal; }
-  .sec-aside {
-    font-family: var(--mono); font-size: 12px; color: var(--ink-dim);
-    letter-spacing: .04em; text-align: right;
-    max-width: 280px;
-  }
-
-  /* ---------- About ---------- */
-  .about-row {
-    display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: start;
-  }
-  @media (max-width: 980px) { .about-row { grid-template-columns: 1fr; } }
-
   .a-lede {
-    font-family: var(--display); font-weight: 400; font-style: italic;
-    font-size: clamp(28px, 3.4vw, 42px); line-height: 1.2; letter-spacing: -.015em;
-    color: var(--ink); margin-bottom: 36px; text-wrap: pretty;
+    font-family: var(--display); font-style: italic; font-size: var(--d-sm);
+    line-height: 1.25; letter-spacing: var(--tr-tight); color: var(--ink);
+    margin-bottom: var(--s5); text-wrap: pretty;
   }
-  .a-prose p {
-    font-family: var(--sans); font-weight: 400;
-    color: var(--ink-dim); font-size: 16.5px; line-height: 1.75;
-    margin-bottom: 18px; max-width: 64ch;
+  .a-prose p { color: var(--ink-dim); margin-bottom: var(--s4); max-width: 64ch; }
+  .a-prose p.a-lede { color: var(--ink); margin-bottom: var(--s5); max-width: 62ch; }
+  .a-prose p b { font-weight: 500; color: var(--ink); }
+  .a-prose a.pop-link { color: var(--accent); border-bottom: 1px solid var(--line-strong); }
+  .a-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); padding: var(--s4); }
+  .a-photo { aspect-ratio: 4/5; border-radius: var(--r); overflow: hidden; background: var(--bg-3); }
+  .a-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .a-meta { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--line); }
+  .a-meta div {
+    display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0;
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-wide);
   }
-  .a-prose a.pop-link {
-    color: var(--accent);
-    border-bottom: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
-  }
-  .a-prose a.pop-link:hover { border-bottom-color: var(--accent); }
+  .a-meta div b { color: var(--ink); font-weight: 500; text-align: right; }
 
-  .a-card {
-    position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
-    background: var(--bg-2); padding: 20px;
-  }
-  .a-photo {
-    position: relative; aspect-ratio: 4/5; border-radius: 6px; overflow: hidden;
-    background: var(--bg-3);
-  }
-  .a-photo img {
-    width: 100%; height: 100%; object-fit: cover;
-  }
-  .a-photo .pin {
-    position: absolute; top: 14px; left: 14px;
-    font-family: var(--mono); font-size: 10px; color: var(--ink);
-    padding: 5px 10px; border-radius: 999px;
-    background: var(--bg); border: 1px solid var(--line-strong);
-    letter-spacing: .14em; text-transform: uppercase;
-  }
-  .a-photo .cap {
-    position: absolute; left: 14px; right: 14px; bottom: 14px;
-    display: flex; justify-content: space-between;
-    font-family: var(--mono); font-size: 11px; color: #fff;
-    letter-spacing: .14em; text-transform: uppercase;
-    padding: 8px 12px; background: rgba(11, 29, 58, 0.55);
-    border-radius: 6px; backdrop-filter: blur(6px);
-  }
-  .a-card-meta {
-    margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line);
-    font-family: var(--mono); font-size: 11.5px; color: var(--ink-dim);
-  }
-  .a-card-meta div { display: flex; justify-content: space-between; padding: 6px 0; }
-  .a-card-meta div b { color: var(--ink); font-weight: 500; }
-
-  /* ---------- Projects ---------- */
-  .work-list { display: flex; flex-direction: column; gap: 14px; }
-
+  /* ---------- Work ---------- */
+  .work-list { display: flex; flex-direction: column; gap: var(--s3); }
   .pstrip {
-    display: grid; grid-template-columns: 80px 1fr 280px 120px; gap: 28px;
-    align-items: center;
-    padding: 24px 28px;
-    border: 1px solid var(--line); border-radius: 12px;
+    display: grid; grid-template-columns: 1fr 240px; gap: var(--s6);
+    align-items: start;
+    padding: var(--s5);
+    border: 1px solid var(--line); border-radius: var(--r);
     background: var(--bg-2);
-    transition: all .3s cubic-bezier(.2,.7,.3,1);
-    position: relative; overflow: hidden;
+    transition: border-color .2s, background .2s;
   }
-  @media (max-width: 980px) {
-    .pstrip { grid-template-columns: 60px 1fr; gap: 16px; padding: 20px; }
-    .pstrip .ps-viz, .pstrip .ps-go { display: none; }
-  }
-  .pstrip::before {
-    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-    background: var(--ink-faint); transition: background .25s, width .25s;
-  }
-  .pstrip:hover { border-color: var(--line-strong); transform: translateX(4px); }
-  .pstrip:hover::before { background: var(--accent); width: 5px; }
-
-  .ps-idx {
-    font-family: var(--mono); font-size: 12px; color: var(--ink-faint); letter-spacing: .14em;
-  }
-
-  .ps-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .ps-title-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  .ps-title {
-    font-family: var(--display); font-size: clamp(28px, 3vw, 42px); font-weight: 400;
-    letter-spacing: -.018em; line-height: 1.05; color: var(--ink);
-  }
-  .ps-title em { font-style: normal; }
-  .ps-pin {
-    font-family: var(--mono); font-size: 9.5px; padding: 3px 9px; border-radius: 999px; letter-spacing: .14em;
-    text-transform: uppercase;
-    background: var(--accent-soft); color: var(--accent);
-    border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
-  }
-  .ps-desc {
-    font-family: var(--sans); color: var(--ink-dim); font-size: 14.5px; line-height: 1.6; max-width: 70ch;
-  }
-  .ps-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-  .ptag {
-    font-family: var(--mono); font-size: 10px; padding: 3px 9px; border-radius: 999px; letter-spacing: .06em;
-    color: var(--ink-dim); border: 1px solid var(--line);
-  }
-
-  .ps-viz {
-    position: relative; aspect-ratio: 16/10; border-radius: 8px; overflow: hidden;
-    background: var(--bg-3); border: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: center;
-    padding: 10px;
-  }
-  .ps-viz::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 75% 25%, var(--accent-soft), transparent 60%);
-    opacity: .6;
-  }
-  .ps-viz svg {
-    position: relative; width: 100%; height: 100%;
-    color: var(--ink); stroke-width: 1.5; fill: none;
-  }
-  .ps-pin.wip {
-    background: transparent; color: var(--ink-dim);
-    border: 1px dashed var(--line-strong);
-  }
-
-  .ps-go {
-    font-family: var(--mono); font-size: 11px; color: var(--ink); letter-spacing: .04em;
-    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
-    transition: transform .25s;
-  }
-  .pstrip:hover .ps-go { transform: translateX(6px); }
-  .ps-go .arr {
-    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong);
-    display: flex; align-items: center; justify-content: center;
-    transition: all .25s;
-  }
-  .pstrip:hover .ps-go .arr { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-  .more-link {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    margin-top: 24px; padding: 22px 28px;
-    border: 1px dashed var(--line); border-radius: 12px;
-    transition: all .25s; background: var(--bg);
-  }
-  .more-link:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .more-link .ml-txt { font-family: var(--display); font-size: 22px; color: var(--ink); }
-  .more-link .ml-txt em { font-style: normal; }
-  .more-link .ml-meta {
-    font-family: var(--mono); font-size: 11px; color: var(--accent);
-    letter-spacing: .14em; text-transform: uppercase;
-    display: flex; align-items: center; gap: 10px;
-  }
-
-  /* ---------- Stack ---------- */
-  .stack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  @media (max-width: 980px) { .stack-grid { grid-template-columns: 1fr; } }
-
-  .stack-card {
-    border: 1px solid var(--line); border-radius: 10px; padding: 28px; position: relative; overflow: hidden;
-    background: var(--bg-2);
-    border-top: 3px solid var(--accent);
-  }
-  .stack-card h3 { font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: -.02em; margin-bottom: 4px; color: var(--ink); }
-  .stack-card h3 em { font-style: normal; }
-  .stack-card .sub {
-    font-family: var(--mono); font-size: 10.5px; color: var(--ink-dim); letter-spacing: .12em;
-    text-transform: uppercase; margin-bottom: 24px;
-  }
-  .stack-card ul { list-style: none; display: flex; flex-direction: column; gap: 0; }
-  .stack-card li {
-    padding: 11px 0; border-bottom: 1px solid var(--line);
-    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-    font-family: var(--display); font-size: 20px; color: var(--ink); letter-spacing: -.01em;
-  }
-  .stack-card li:last-child { border-bottom: none; }
-  .stack-card li small {
-    font-family: var(--mono); font-size: 10px; color: var(--ink-dim); letter-spacing: .12em;
-    text-transform: uppercase; font-weight: 400;
-  }
-  .stack-card li small.hot { color: var(--accent); }
-
-  /* ---------- Contact ---------- */
-  .contact-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start;
-  }
-  @media (max-width: 980px) { .contact-row { grid-template-columns: 1fr; gap: 32px; } }
-
-  .c-mega {
-    font-family: var(--display); font-weight: 400; color: var(--ink);
-    font-size: clamp(56px, 7vw, 110px); line-height: .92; letter-spacing: -.03em;
-  }
-  .c-mega em { font-style: normal; }
-  .c-sub {
-    font-family: var(--display); font-style: italic; font-weight: 400;
-    font-size: 22px; color: var(--ink-dim); margin-top: 22px; line-height: 1.4;
-  }
-
-  .c-links { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
-  .c-link {
-    display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center;
-    padding: 20px 0; border-bottom: 1px solid var(--line);
-    transition: padding .25s;
-  }
-  .c-link:hover { padding-left: 14px; }
-  .c-link .ll { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); letter-spacing: .14em; text-transform: uppercase; min-width: 80px; }
-  .c-link .vv { font-family: var(--display); font-size: 22px; color: var(--ink); letter-spacing: -.01em; }
-  .c-link .vv em { font-style: normal; }
-  .c-link .arr { color: var(--ink-dim); font-family: var(--mono); font-size: 16px; transition: color .2s, transform .2s; }
-  .c-link:hover .arr { color: var(--accent); transform: translateX(4px); }
-
-  .footer {
-    padding: 56px 0 0; margin-top: 80px; border-top: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    font-family: var(--mono); font-size: 11px; color: var(--ink-faint); letter-spacing: .08em;
-  }
-  .footer em { font-family: var(--display); color: var(--accent); font-style: normal; font-size: 13px; }
-
-  /* ---------- Mid widths ---------- */
-  @media (min-width: 981px) and (max-width: 1360px) {
-    .pstrip { grid-template-columns: 60px 1fr 120px; }
+  @media (max-width: 1024px) {
+    .pstrip { grid-template-columns: 1fr; gap: 0; }
     .pstrip .ps-viz { display: none; }
   }
-  @media (min-width: 981px) and (max-width: 1200px) {
-    .about-row { grid-template-columns: 1fr; }
-    .a-card { max-width: 380px; }
-    .stack-grid { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 480px) { .pstrip { padding: var(--s4); } }
+  .ps-info { min-width: 0; }
+  .ps-title-row {
+    display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap;
+    margin-bottom: var(--s3);
+  }
+  .ps-idx {
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-label);
+  }
+  .ps-title {
+    font-family: var(--display); font-weight: 400; font-size: var(--d-sm);
+    line-height: 1.1; letter-spacing: var(--tr-tight);
+  }
+  .ps-title::after {
+    content: '↗'; font-family: var(--mono); font-size: var(--t-sm);
+    color: var(--ink-dim); margin-left: var(--s2); vertical-align: 2px;
+    transition: color .2s;
+  }
+  .ps-pin {
+    font-family: var(--mono); font-size: var(--t-xs); padding: 2px var(--s2);
+    border-radius: var(--r-pill); letter-spacing: var(--tr-label); text-transform: uppercase;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--line-strong);
+  }
+  .ps-desc { font-size: var(--t-md); line-height: 1.6; color: var(--ink-dim); max-width: 68ch; }
+  .ps-tags { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s3); }
+  .ptag {
+    font-family: var(--mono); font-size: var(--t-xs); padding: 2px var(--s2);
+    border-radius: var(--r-pill); color: var(--ink-dim); border: 1px solid var(--line);
+  }
+  .ps-viz {
+    aspect-ratio: 16/10; border-radius: var(--r); background: var(--bg-3);
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; padding: var(--s3);
+  }
+  .ps-viz svg { width: 100%; height: 100%; color: var(--ink); stroke-width: 1.5; fill: none; }
+
+  .more-link {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+    margin-top: var(--s4); padding: var(--s5);
+    border: 1px solid var(--line); border-radius: var(--r);
+    transition: border-color .2s, background .2s;
+  }
+  .more-link .ml-txt { font-family: var(--display); font-size: var(--d-sm); letter-spacing: var(--tr-tight); }
+  .more-link .ml-meta {
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--accent);
+    letter-spacing: var(--tr-label); text-transform: uppercase;
   }
 
-  /* ---------- Reveal ---------- */
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.16,.84,.3,1), transform .8s cubic-bezier(.16,.84,.3,1); }
-  .reveal.in { opacity: 1; transform: none; }
-  .reveal.d1 { transition-delay: .08s; }
-  .reveal.d2 { transition-delay: .16s; }
-  .reveal.d3 { transition-delay: .24s; }
-  .reveal.d4 { transition-delay: .32s; }
-  .reveal.d5 { transition-delay: .4s; }
+  /* ---------- Toolbox ---------- */
+  .stack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); }
+  @media (max-width: 920px) { .stack-grid { grid-template-columns: 1fr; } }
+  .stack-card {
+    border: 1px solid var(--line); border-radius: var(--r);
+    background: var(--bg-2); padding: var(--s5);
+  }
+  .stack-card h3 {
+    font-family: var(--display); font-weight: 400; font-size: var(--d-sm);
+    letter-spacing: var(--tr-tight); line-height: 1.1;
+  }
+  .grp {
+    display: block; margin: var(--s5) 0 var(--s2);
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-label); text-transform: uppercase;
+  }
+  .stack-card ul { list-style: none; }
+  .stack-card li {
+    padding: var(--s2) 0; border-bottom: 1px solid var(--line);
+    font-size: var(--t-md); color: var(--ink);
+  }
+  .stack-card li:last-child { border-bottom: none; }
+
+  /* ---------- Contact ---------- */
+  .c-sub { color: var(--ink-dim); max-width: 54ch; margin-bottom: var(--s6); }
+  .c-links { border-top: 1px solid var(--line); }
+  .c-link {
+    display: grid; grid-template-columns: 90px 1fr auto; gap: var(--s4); align-items: baseline;
+    padding: var(--s4) 0; border-bottom: 1px solid var(--line);
+  }
+  .c-link .ll {
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim);
+    letter-spacing: var(--tr-label); text-transform: uppercase;
+  }
+  .c-link .vv {
+    font-family: var(--display); font-size: var(--d-sm); letter-spacing: var(--tr-tight);
+    overflow-wrap: anywhere; min-width: 0;
+  }
+  .c-link .arr { font-family: var(--mono); font-size: var(--t-md); color: var(--ink-dim); }
+  @media (max-width: 620px) {
+    .c-link { grid-template-columns: 1fr auto; gap: var(--s1) var(--s3); }
+    .c-link .ll { grid-column: 1 / -1; }
+  }
+
+  .footer {
+    margin-top: var(--s8); padding: var(--s5) 0 var(--s7);
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap;
+    font-family: var(--mono); font-size: var(--t-xs); color: var(--ink-dim); letter-spacing: var(--tr-wide);
+  }
+
+  /* ---------- Hover only where there is a real pointer ---------- */
+  @media (hover: hover) and (pointer: fine) {
+    .topnav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+    .btn-pri:hover { background: var(--accent); border-color: var(--accent); }
+    .btn-out:hover { border-color: var(--accent); color: var(--accent); }
+    .pstrip:hover { border-color: var(--line-strong); background: var(--bg-3); }
+    .pstrip:hover .ps-title::after { color: var(--accent); }
+    .more-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .a-prose a.pop-link:hover { border-bottom-color: var(--accent); }
+    .c-link:hover .vv { color: var(--accent); }
+    .c-link:hover .arr { color: var(--accent); }
+  }
+
+  /* ---------- Reveal, with fallbacks ---------- */
+  /* Content is visible by default. Only a page that has proved JS runs may hide it,
+     so a blocked, failed or absent script can never leave the page blank. */
+  .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .reveal.d1 { transition-delay: .06s; }
+  .js .reveal.d2 { transition-delay: .12s; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal, .js .reveal.d1, .js .reveal.d2 { opacity: 1; transform: none; transition: none; }
+  }
+  @media print { .js .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
-<body data-screen-label="Dossier">
-  <div class="bg-grid"></div>
-
-  <div class="shell">
-    <!-- LEFT RAIL -->
-    <aside class="rail">
-      <div class="r-id">
-        <span class="r-mark">A</span>
-        <div class="r-name">Anthony Rodrigues<em>AI / ML Engineer</em></div>
-      </div>
-
-      <div class="r-status">
-        <span class="pulse"></span>
-        <div class="txt">
-          Open to opportunities
-          <span>Mumbai · IST · 2026</span>
-        </div>
-      </div>
-
-      <div class="r-section">
-        <div class="r-label">/ navigate</div>
-        <nav class="r-nav" id="rail-nav">
-          <a href="#hero" data-target="hero" class="active"><span>Index</span><span class="num">00</span></a>
-          <a href="#about" data-target="about"><span>Identity</span><span class="num">01</span></a>
-          <a href="#work" data-target="work"><span>Build log</span><span class="num">02</span></a>
-          <a href="#stack" data-target="stack"><span>Toolbox</span><span class="num">03</span></a>
-          <a href="#contact" data-target="contact"><span>Contact</span><span class="num">04</span></a>
-        </nav>
-      </div>
-
-      <div class="r-section">
-        <div class="r-label">/ vitals</div>
-        <div class="r-meta">
-          <div><span>Role</span><b>AI/ML Eng.</b></div>
-          <div><span>Studying</span><b>B.Tech AI &amp; ML</b></div>
-          <div><span>At</span><b>SFIT, Mumbai</b></div>
-          <div><span>Currently</span><b>@ Keeper</b></div>
-          <div><span>Repos</span><b>36</b></div>
-        </div>
-      </div>
-
-      <div class="r-section">
-        <div class="r-label">/ links</div>
-        <div class="r-socials">
-          <a href="https://github.com/anthonyrodrigues443" target="_blank" class="r-soc">GH</a>
-          <a href="https://linkedin.com/in/anthonyrodrigues443" target="_blank" class="r-soc">IN</a>
-          <a href="mailto:anthonyrodrigues443@gmail.com" class="r-soc">@</a>
-          <a href="https://pypi.org/project/iterate-ai/" target="_blank" class="r-soc">PyPI</a>
-        </div>
-      </div>
-
-      <a href="#contact" class="r-cta">
-        <span>Let's build →</span>
-        <span>✦</span>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top">
+        <span class="mark" aria-hidden="true">A</span>
+        <span class="who">Anthony Rodrigues</span>
+        <span class="role">AI / ML Engineer</span>
       </a>
-    </aside>
+      <nav class="topnav" id="topnav" aria-label="Sections">
+        <a href="#about" data-target="about">Identity</a>
+        <a href="#work" data-target="work">Work</a>
+        <a href="#stack" data-target="stack">Toolbox</a>
+        <a href="#contact" data-target="contact">Contact</a>
+      </nav>
+      <span class="avail"><span class="dot" aria-hidden="true"></span><span class="txt">Open to work</span></span>
+    </div>
+  </header>
 
-    <!-- MAIN -->
-    <main class="main">
-      <!-- TOP BAR -->
-      <div class="top">
-        <div class="now">
-          <span class="chip live">● ONLINE</span>
-          <span class="sep">/</span>
-          <span><b>Portfolio</b> · dossier edition</span>
+  <main id="top">
+    <section class="hero wrap" id="hero">
+      <h1 class="hero-name reveal">Anthony Rodrigues</h1>
+      <p class="hero-role reveal d1">
+        AI engineer at <b>Keeper</b>. I work on the models behind matching: a vision model that beat a
+        frontier LLM, the vector search that finds candidates, and the GPU serving that runs it all.
+        Based in Mumbai.
+      </p>
+      <div class="hero-actions reveal d1">
+        <a class="btn btn-pri" href="#work">See the work</a>
+        <a class="btn btn-out" href="#contact">Get in touch</a>
+      </div>
+      <div class="stat-strip reveal d2">
+        <div class="stat"><span class="v">0.775</span><span class="l">Vision model vs LLM 0.676</span></div>
+        <div class="stat"><span class="v">~94%</span><span class="l">Vector search cost cut</span></div>
+        <div class="stat"><span class="v">3 → 1</span><span class="l">GPU models on one GPU</span></div>
+        <div class="stat"><span class="v">v0.7</span><span class="l">Iterate AI on PyPI</span></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="about">
+      <div class="sec-head">
+        <span class="sec-num">01 / Identity</span>
+        <h2 class="sec-title">A <em>builder</em>, first.</h2>
+      </div>
+      <div class="about-row">
+        <div class="a-prose">
+          <p class="a-lede reveal">The number I care about is the one on data the model never saw.</p>
+          <p class="reveal">
+            I'm an AI engineer at <b>Keeper</b>, a US matchmaking startup, and a B.Tech AI &amp; ML student at
+            <b>St. Francis Institute of Technology, Mumbai</b>. I work remote, on US-morning hours.
+          </p>
+          <p class="reveal">
+            At Keeper I fine-tuned a vision-language model on 6M+ human ratings across 190K+ photos. It
+            replaced the production scorer and hit 0.775 Spearman on a held-out benchmark, vs 0.676 for the
+            best of five frontier multimodal LLMs and 0.674 for the old model. I also moved candidate search
+            off a failing in-memory setup onto a real vector database, then led two more migrations that cut
+            its cost ~94% at the same scores, and put three GPU models on one shared Triton server.
+          </p>
+          <p class="reveal">
+            On the side I build
+            <a class="pop-link" href="https://github.com/anthonyrodrigues443/Autonomous-ML-And-LLM-Iteration-Agent" target="_blank" rel="noopener">Iterate AI</a>,
+            an agent that runs ML experiments on its own, built so a weak model can't fake a win. It's on
+            <a class="pop-link" href="https://pypi.org/project/iterate-ai/" target="_blank" rel="noopener">PyPI</a>.
+          </p>
         </div>
-        <div class="ver">
-          <span class="chip" id="clock">-- : --</span>
-          <span class="chip">v6 · 2026</span>
+        <aside class="a-card reveal d1">
+          <div class="a-photo">
+            <img src="https://avatars.githubusercontent.com/u/122980384?v=4" alt="Anthony Rodrigues" width="320" height="400" loading="lazy" />
+          </div>
+          <div class="a-meta">
+            <div><span>Education</span><b>B.Tech AI &amp; ML</b></div>
+            <div><span>Institute</span><b>SFIT, Mumbai</b></div>
+            <div><span>Now</span><b>Keeper</b></div>
+            <div><span>Based</span><b>Mumbai, US hours</b></div>
+            <div><span>Repos</span><b>36 public</b></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section wrap" id="work">
+      <div class="sec-head">
+        <span class="sec-num">02 / Work</span>
+        <h2 class="sec-title">The <em>build</em> log.</h2>
+      </div>
+      <div class="work-list">
+      <a class="pstrip" href="https://github.com/anthonyrodrigues443/Autonomous-ML-And-LLM-Iteration-Agent" target="_blank" rel="noopener">
+        <div class="ps-info">
+          <div class="ps-title-row">
+            <span class="ps-idx">01</span>
+            <h3 class="ps-title">Iterate AI</h3>
+            <span class="ps-pin">v0.7 on PyPI</span>
+          </div>
+          <p class="ps-desc">An agent that runs ML experiments on its own, built so a weak model can&rsquo;t fake a win: a critic checks every result for leakage and scores come from a sealed holdout it never sees. For $1.11 of model calls it took Plant Seedlings from 0.8221 to 0.9611, and Kaggle&rsquo;s hidden test agreed at 0.969.</p>
+          <div class="ps-tags">
+            <span class="ptag">Multi-Agent</span>
+            <span class="ptag">Evals</span>
+            <span class="ptag">Ollama · OpenAI API</span>
+            <span class="ptag">PyPI</span>
+          </div>
+        </div>
+        <div class="ps-viz" aria-hidden="true">
+            <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="80" cy="22" r="9"/>
+            <circle cx="42" cy="78" r="9"/>
+            <circle cx="118" cy="78" r="9"/>
+            <path d="M75 30L48 70"/>
+            <path d="M48 70l-3-5M48 70l6 0"/>
+            <path d="M52 78h56"/>
+            <path d="M108 78l-4-3M108 78l-4 3"/>
+            <path d="M112 70L85 30"/>
+            <path d="M85 30l-2 6M85 30l6 0"/>
+            <path d="M74 48l12 7-12 7z" fill="currentColor"/>
+            </svg>
+        </div>
+      </a>
+
+      <a class="pstrip" href="https://github.com/anthonyrodrigues443/RAG-Pipeline-Optimizer" target="_blank" rel="noopener">
+        <div class="ps-info">
+          <div class="ps-title-row">
+            <span class="ps-idx">02</span>
+            <h3 class="ps-title">RAG Pipeline Optimizer</h3>
+          </div>
+          <p class="ps-desc">Isolates every RAG lever and measures it on three BEIR corpora. E5 whole-doc retrieval raises nDCG@10 by 83% over BM25 on 57K finance posts (0.218 to 0.399). The headline is a negative result: none of four cross-encoder rerankers beat dense retrieval and 10 of 12 runs were worse, so the shipped pipeline drops reranking. Cited answers behind a web demo, 77 offline tests.</p>
+          <div class="ps-tags">
+            <span class="ptag">RAG</span>
+            <span class="ptag">Retrieval Evals</span>
+            <span class="ptag">Cross-Encoders</span>
+            <span class="ptag">FastAPI</span>
+          </div>
+        </div>
+        <div class="ps-viz" aria-hidden="true">
+            <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="16" y="32" width="24" height="32" rx="3"/>
+            <path d="M22 41h12M22 48h12M22 55h7"/>
+            <path d="M45 48h11"/>
+            <path d="M56 48l-4-3M56 48l-4 3"/>
+            <rect x="62" y="34" width="28" height="28" rx="3" stroke-dasharray="3 3"/>
+            <path d="M69 41l14 14M83 41l-14 14"/>
+            <path d="M95 48h11"/>
+            <path d="M106 48l-4-3M106 48l-4 3"/>
+            <rect x="112" y="26" width="34" height="8" rx="2" fill="currentColor"/>
+            <rect x="112" y="40" width="27" height="8" rx="2"/>
+            <rect x="112" y="54" width="21" height="8" rx="2"/>
+            <rect x="112" y="68" width="14" height="8" rx="2"/>
+            </svg>
+        </div>
+      </a>
+
+      <a class="pstrip" href="https://github.com/anthonyrodrigues443/Fraud-Detection-System" target="_blank" rel="noopener">
+        <div class="ps-info">
+          <div class="ps-title-row">
+            <span class="ps-idx">03</span>
+            <h3 class="ps-title">Fraud Detection System</h3>
+          </div>
+          <p class="ps-desc">Card fraud on 1M+ simulated transactions at a 174:1 imbalance, scored on the next three months rather than a random split. 22 behaviour features (velocity, amount z-score, geography) take CatBoost from 0.876 to 0.982 AUPRC, and precision from 31% to 93% while still catching 95% of fraud. Tuning moved it by under 0.001, so the features did the work.</p>
+          <div class="ps-tags">
+            <span class="ptag">CatBoost</span>
+            <span class="ptag">Feature Engineering</span>
+            <span class="ptag">Imbalanced Data</span>
+            <span class="ptag">AUPRC</span>
+          </div>
+        </div>
+        <div class="ps-viz" aria-hidden="true">
+            <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 80h124"/>
+            <path d="M28 80V66M40 80V60M52 80V70M64 80V62M76 80V68"/>
+            <path d="M100 80V64M112 80V72M124 80V58M136 80V68"/>
+            <path d="M88 80V38" stroke-width="3"/>
+            <circle cx="88" cy="24" r="8"/>
+            <path d="M88 20v5"/>
+            <circle cx="88" cy="28.5" r="1" fill="currentColor"/>
+            </svg>
+        </div>
+      </a>
+
+      <a class="pstrip" href="https://github.com/anthonyrodrigues443/Robotic-Grasp-Prediction" target="_blank" rel="noopener">
+        <div class="ps-info">
+          <div class="ps-title-row">
+            <span class="ps-idx">04</span>
+            <h3 class="ps-title">Robotic Grasp Prediction</h3>
+          </div>
+          <p class="ps-desc">Predicts oriented grasp rectangles from RGB-D images of household objects. A ResNet-18 regressor reaches 0.770 Jiang accuracy on an object-wise Cornell split, above Lenz 2014 (0.739) and under Redmon 2015 (0.849), on 100 held-out images. The per-pixel approach the field recommends scored 0.420 against the same global model&rsquo;s 0.690.</p>
+          <div class="ps-tags">
+            <span class="ptag">ResNet-18</span>
+            <span class="ptag">Cornell Grasp</span>
+            <span class="ptag">Robotics</span>
+            <span class="ptag">CV</span>
+          </div>
+        </div>
+        <div class="ps-viz" aria-hidden="true">
+            <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M80 12v10"/>
+            <path d="M50 22h60"/>
+            <path d="M50 22v16M110 22v16"/>
+            <path d="M50 38h12M110 38h-12"/>
+            <ellipse cx="80" cy="72" rx="30" ry="16"/>
+            <rect x="54" y="60" width="52" height="24" rx="2" stroke-dasharray="4 3" transform="rotate(-20 80 72)"/>
+            <circle cx="80" cy="72" r="2.2" fill="currentColor"/>
+            </svg>
+        </div>
+      </a>
+
+      <a class="pstrip" href="https://github.com/anthonyrodrigues443/Deepfake-Audio-Detection" target="_blank" rel="noopener">
+        <div class="ps-info">
+          <div class="ps-title-row">
+            <span class="ps-idx">05</span>
+            <h3 class="ps-title">Deepfake Audio Detector</h3>
+          </div>
+          <p class="ps-desc">Real vs AI-generated speech, benchmarked against the ASVspoof literature. Hits 1.11% EER in-domain at 15.2 ms p50, behind a Streamlit UI. The write-up is upfront that it falls to 46% EER on a different dataset.</p>
+          <div class="ps-tags">
+            <span class="ptag">Wav2Vec2</span>
+            <span class="ptag">ASVspoof</span>
+            <span class="ptag">Streamlit</span>
+            <span class="ptag">AI Safety</span>
+          </div>
+        </div>
+        <div class="ps-viz" aria-hidden="true">
+            <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="74" y="14" width="12" height="20" rx="6"/>
+            <path d="M66 30a14 14 0 0 0 28 0"/>
+            <path d="M80 44v6"/>
+            <path d="M70 50h20"/>
+            <path d="M14 70c8-14 16-14 24 0s16 14 24 0 16-14 24 0 16 14 24 0 16-14 22 0"/>
+            <path d="M14 84c8-10 16-10 24 0s16 10 24 0 16-10 24 0 16 10 24 0 16-10 22 0" stroke-dasharray="3 3"/>
+            </svg>
+        </div>
+      </a>
+
+      <a class="pstrip" href="https://github.com/anthonyrodrigues443/Legal-Contract-Analyzer" target="_blank" rel="noopener">
+        <div class="ps-info">
+          <div class="ps-title-row">
+            <span class="ps-idx">06</span>
+            <h3 class="ps-title">Legal Contract Analyzer</h3>
+          </div>
+          <p class="ps-desc">Clause detection on real commercial contracts (CUAD). A per-clause LightGBM on TF-IDF trigrams matches published RoBERTa-large (0.647 vs 0.650 macro-F1) at 9 ms per contract, 300x faster than a frontier LLM. An earlier 0.716 turned out to be a test-set leak, so the repo ships the honest number.</p>
+          <div class="ps-tags">
+            <span class="ptag">LightGBM</span>
+            <span class="ptag">TF-IDF</span>
+            <span class="ptag">CUAD</span>
+            <span class="ptag">Legal AI</span>
+          </div>
+        </div>
+        <div class="ps-viz" aria-hidden="true">
+            <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="50" y="18" width="72" height="68" rx="3"/>
+            <rect x="44" y="22" width="72" height="68" rx="3" fill="var(--bg-3)"/>
+            <path d="M54 36h56"/>
+            <path d="M54 46h40"/>
+            <path d="M54 58h56" stroke-width="3"/>
+            <path d="M54 68h48"/>
+            <path d="M54 78h32"/>
+            <path d="M48 54v8M48 54l-3 3M48 62l-3-3"/>
+            </svg>
+        </div>
+      </a>
+      </div>
+      <a class="more-link" href="https://github.com/anthonyrodrigues443?tab=repositories" target="_blank" rel="noopener">
+        <span class="ml-txt">All 36 repositories</span>
+        <span class="ml-meta">Browse →</span>
+      </a>
+    </section>
+
+    <section class="section wrap" id="stack">
+      <div class="sec-head">
+        <span class="sec-num">03 / Toolbox</span>
+        <h2 class="sec-title">The <em>stack</em>, no padding.</h2>
+      </div>
+      <div class="stack-grid">
+        <div class="stack-card reveal">
+          <h3>AI · ML</h3>
+          <span class="grp">In production</span>
+          <ul>
+            <li>Python, 5+ years</li>
+            <li>PyTorch, fine-tuning</li>
+            <li>Held-out evals</li>
+            <li>Ranking, recsys</li>
+          </ul>
+          <span class="grp">Shipped</span>
+          <ul>
+            <li>LLM agents, MCP, evals</li>
+          </ul>
+          <span class="grp">In projects</span>
+          <ul>
+            <li>LightGBM, CatBoost</li>
+            <li>GNNs, SHAP</li>
+          </ul>
+        </div>
+        <div class="stack-card reveal d1">
+          <h3>Retrieval · Serving</h3>
+          <span class="grp">In production</span>
+          <ul>
+            <li>Vector search, HNSW</li>
+            <li>Embedding models</li>
+            <li>Cross-encoder rerank</li>
+            <li>Triton, GPU serving</li>
+          </ul>
+          <span class="grp">In projects</span>
+          <ul>
+            <li>RAG, hybrid search</li>
+            <li>FastAPI, Streamlit</li>
+          </ul>
+        </div>
+        <div class="stack-card reveal d2">
+          <h3>Infra · Cloud</h3>
+          <span class="grp">In production</span>
+          <ul>
+            <li>GCP, Vertex AI, GKE</li>
+            <li>AWS, EC2, S3</li>
+            <li>Docker, Kubernetes</li>
+            <li>Airflow, Redis</li>
+            <li>MySQL, BigQuery</li>
+          </ul>
+          <span class="grp">Daily</span>
+          <ul>
+            <li>Git, CI/CD, pytest</li>
+          </ul>
         </div>
       </div>
+    </section>
 
-      <!-- HERO -->
-      <section class="hero" id="hero">
-        <span class="hero-tag reveal">AI / ML Engineer · 2026 portfolio</span>
-        <h1 class="hero-name reveal d1">
-          <span class="row">Anthony</span>
-          <span class="row row2">Rodrigues</span>
-        </h1>
-        <p class="hero-role reveal d2">
-          AI engineer at <b>Keeper</b>. I work on the models behind matching: a vision model that beat a frontier LLM, the vector search that finds candidates, and the GPU serving that runs it all. Based in Mumbai.
-        </p>
-        <div class="hero-actions reveal d3">
-          <a href="#work" class="btn btn-pri">See the work →</a>
-          <a href="#contact" class="btn btn-out">Get in touch</a>
-        </div>
-
-        <div class="stat-strip reveal d4">
-          <div class="stat"><div class="v">0.775</div><div class="l">Vision model vs LLM 0.676</div></div>
-          <div class="stat"><div class="v">~94%</div><div class="l">Vector search cost cut</div></div>
-          <div class="stat"><div class="v">3 → 1</div><div class="l">GPU models on one GPU</div></div>
-          <div class="stat"><div class="v">v0.7</div><div class="l">Iterate AI on PyPI</div></div>
-        </div>
-      </section>
-
-      <!-- ABOUT -->
-      <section class="section" id="about">
-        <div class="sec-head">
-          <div class="sec-titlewrap">
-            <span class="sec-num reveal">01 / identity</span>
-            <h2 class="sec-title reveal d1">A <em>builder</em>, first.</h2>
-          </div>
-          <span class="sec-aside reveal d2">the receipts are below ↓</span>
-        </div>
-
-        <div class="about-row">
-          <div class="a-prose">
-            <p class="a-lede reveal">The number I care about is the one on data the model never saw.</p>
-            <p class="reveal d1">
-              I'm an AI engineer at <b>Keeper</b>, a US matchmaking startup, and a B.Tech AI &amp; ML
-              student at <b>St. Francis Institute of Technology, Mumbai</b>. I work remote, on
-              US-morning hours.
-            </p>
-            <p class="reveal d2">
-              At Keeper I fine-tuned a vision-language model on 6M+ human ratings across 190K+
-              photos. It replaced the production scorer and hit 0.775 Spearman on a held-out
-              benchmark, vs 0.676 for the best of five frontier multimodal LLMs and 0.674 for the
-              old model. I also moved candidate search off a
-              failing in-memory setup onto a real vector database, then led two more migrations that cut
-              its cost ~94% at the same scores, and put three GPU models on one shared Triton server.
-            </p>
-            <p class="reveal d3">
-              On the side I build
-              <a href="https://github.com/anthonyrodrigues443/Autonomous-ML-And-LLM-Iteration-Agent" target="_blank" class="pop-link">Iterate AI</a>,
-              an agent that runs ML experiments on its own, built so a weak model can't fake a win.
-              It's on <a href="https://pypi.org/project/iterate-ai/" target="_blank" class="pop-link">PyPI</a>.
-            </p>
-          </div>
-
-          <div class="a-card reveal d2">
-            <div class="a-photo">
-              <span class="pin">IST · 2026</span>
-              <img src="https://avatars.githubusercontent.com/u/122980384?v=4" alt="Anthony Rodrigues" />
-              <div class="cap">
-                <span>Anthony R.</span>
-                <span>Mumbai, IN</span>
-              </div>
-            </div>
-            <div class="a-card-meta">
-              <div><span>Education</span><b>B.Tech AI &amp; ML</b></div>
-              <div><span>Institute</span><b>SFIT, Mumbai</b></div>
-              <div><span>Now</span><b>@ Keeper</b></div>
-              <div><span>Status</span><b>● Available</b></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- WORK -->
-      <section class="section" id="work">
-        <div class="sec-head">
-          <div class="sec-titlewrap">
-            <span class="sec-num reveal">02 / selected work</span>
-            <h2 class="sec-title reveal d1">The <em>build</em> log.</h2>
-          </div>
-          <span class="sec-aside reveal d2">click any row to read the code →</span>
-        </div>
-
-        <div class="work-list">
-          <a href="https://github.com/anthonyrodrigues443/Autonomous-ML-And-LLM-Iteration-Agent" target="_blank" class="pstrip reveal">
-            <div class="ps-idx">/ 01</div>
-            <div class="ps-info">
-              <div class="ps-title-row">
-                <h3 class="ps-title">Iterate AI</h3>
-                <span class="ps-pin">flagship · v0.7 on PyPI</span>
-              </div>
-              <p class="ps-desc">An agent that runs ML experiments on its own: a supervisor plans each one, a coding agent writes and runs it in a notebook, a researcher pulls papers from arXiv and OpenAlex, and a critic checks for leakage. Scores come from a sealed holdout it never sees, so a weak model can&rsquo;t fake a win. For $1.11 of model calls it took Plant Seedlings from 0.8221 to 0.9611, and Kaggle&rsquo;s hidden test agreed at 0.969. v0.7 also picks the best model you can afford to serve.</p>
-              <div class="ps-tags">
-                <span class="ptag">Multi-Agent</span>
-                <span class="ptag">Evals</span>
-                <span class="ptag">Ollama · OpenAI API</span>
-                <span class="ptag">PyPI</span>
-              </div>
-            </div>
-            <div class="ps-viz" aria-hidden="true">
-              <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="80" cy="22" r="9"/>
-                <circle cx="42" cy="78" r="9"/>
-                <circle cx="118" cy="78" r="9"/>
-                <path d="M75 30L48 70"/>
-                <path d="M48 70l-3-5M48 70l6 0"/>
-                <path d="M52 78h56"/>
-                <path d="M108 78l-4-3M108 78l-4 3"/>
-                <path d="M112 70L85 30"/>
-                <path d="M85 30l-2 6M85 30l6 0"/>
-                <path d="M74 48l12 7-12 7z" fill="currentColor"/>
-              </svg>
-            </div>
-            <div class="ps-go"><span>view</span><span class="arr">→</span></div>
-          </a>
-
-          <a href="https://github.com/anthonyrodrigues443/RAG-Pipeline-Optimizer" target="_blank" class="pstrip reveal d1">
-            <div class="ps-idx">/ 02</div>
-            <div class="ps-info">
-              <div class="ps-title-row">
-                <h3 class="ps-title">RAG Pipeline Optimizer</h3>
-              </div>
-              <p class="ps-desc">Isolates every RAG lever and measures it on three BEIR corpora. E5 whole-doc retrieval raises nDCG@10 by 83% over BM25 on 57K finance posts (0.218 to 0.399). The headline is a negative result: none of four cross-encoder rerankers beat dense retrieval and 10 of 12 runs were worse, so the shipped pipeline drops reranking. Cited answers behind a web demo, 77 offline tests.</p>
-              <div class="ps-tags">
-                <span class="ptag">RAG</span>
-                <span class="ptag">Retrieval Evals</span>
-                <span class="ptag">Cross-Encoders</span>
-                <span class="ptag">FastAPI</span>
-              </div>
-            </div>
-            <div class="ps-viz" aria-hidden="true">
-              <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="16" y="32" width="24" height="32" rx="3"/>
-                <path d="M22 41h12M22 48h12M22 55h7"/>
-                <path d="M45 48h11"/>
-                <path d="M56 48l-4-3M56 48l-4 3"/>
-                <rect x="62" y="34" width="28" height="28" rx="3" stroke-dasharray="3 3"/>
-                <path d="M69 41l14 14M83 41l-14 14"/>
-                <path d="M95 48h11"/>
-                <path d="M106 48l-4-3M106 48l-4 3"/>
-                <rect x="112" y="26" width="34" height="8" rx="2" fill="currentColor"/>
-                <rect x="112" y="40" width="27" height="8" rx="2"/>
-                <rect x="112" y="54" width="21" height="8" rx="2"/>
-                <rect x="112" y="68" width="14" height="8" rx="2"/>
-              </svg>
-            </div>
-            <div class="ps-go"><span>view</span><span class="arr">→</span></div>
-          </a>
-
-          <a href="https://github.com/anthonyrodrigues443/Fraud-Detection-System" target="_blank" class="pstrip reveal d2">
-            <div class="ps-idx">/ 03</div>
-            <div class="ps-info">
-              <div class="ps-title-row">
-                <h3 class="ps-title">Fraud Detection System</h3>
-              </div>
-              <p class="ps-desc">Card fraud on 1M+ simulated transactions at a 174:1 imbalance, scored on the next three months rather than a random split. 22 behaviour features (velocity, amount z-score, geography) take CatBoost from 0.876 to 0.982 AUPRC, and precision from 31% to 93% while still catching 95% of fraud. Tuning moved it by under 0.001, so the features did the work.</p>
-              <div class="ps-tags">
-                <span class="ptag">CatBoost</span>
-                <span class="ptag">Feature Engineering</span>
-                <span class="ptag">Imbalanced Data</span>
-                <span class="ptag">AUPRC</span>
-              </div>
-            </div>
-            <div class="ps-viz" aria-hidden="true">
-              <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 80h124"/>
-                <path d="M28 80V66M40 80V60M52 80V70M64 80V62M76 80V68"/>
-                <path d="M100 80V64M112 80V72M124 80V58M136 80V68"/>
-                <path d="M88 80V38" stroke-width="3"/>
-                <circle cx="88" cy="24" r="8"/>
-                <path d="M88 20v5"/>
-                <circle cx="88" cy="28.5" r="1" fill="currentColor"/>
-              </svg>
-            </div>
-            <div class="ps-go"><span>view</span><span class="arr">→</span></div>
-          </a>
-
-          <a href="https://github.com/anthonyrodrigues443/Robotic-Grasp-Prediction" target="_blank" class="pstrip reveal">
-            <div class="ps-idx">/ 04</div>
-            <div class="ps-info">
-              <div class="ps-title-row">
-                <h3 class="ps-title">Robotic Grasp Prediction</h3>
-              </div>
-              <p class="ps-desc">Predicts oriented grasp rectangles from RGB-D images of household objects. A ResNet-18 regressor reaches 0.770 Jiang accuracy on an object-wise Cornell split, above Lenz 2014 (0.739) and under Redmon 2015 (0.849), on 100 held-out images. The per-pixel approach the field recommends scored 0.420 against the same global model&rsquo;s 0.690.</p>
-              <div class="ps-tags">
-                <span class="ptag">ResNet-18</span>
-                <span class="ptag">Cornell Grasp</span>
-                <span class="ptag">Robotics</span>
-                <span class="ptag">CV</span>
-              </div>
-            </div>
-            <div class="ps-viz" aria-hidden="true">
-              <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M80 12v10"/>
-                <path d="M50 22h60"/>
-                <path d="M50 22v16M110 22v16"/>
-                <path d="M50 38h12M110 38h-12"/>
-                <ellipse cx="80" cy="72" rx="30" ry="16"/>
-                <rect x="54" y="60" width="52" height="24" rx="2" stroke-dasharray="4 3" transform="rotate(-20 80 72)"/>
-                <circle cx="80" cy="72" r="2.2" fill="currentColor"/>
-              </svg>
-            </div>
-            <div class="ps-go"><span>view</span><span class="arr">→</span></div>
-          </a>
-
-          <a href="https://github.com/anthonyrodrigues443/Deepfake-Audio-Detection" target="_blank" class="pstrip reveal d1">
-            <div class="ps-idx">/ 05</div>
-            <div class="ps-info">
-              <div class="ps-title-row">
-                <h3 class="ps-title">Deepfake Audio Detector</h3>
-              </div>
-              <p class="ps-desc">Real vs AI-generated speech, benchmarked against the ASVspoof literature. Hits 1.11% EER in-domain at 15.2 ms p50, behind a Streamlit UI. The write-up is upfront that it falls to 46% EER on a different dataset.</p>
-              <div class="ps-tags">
-                <span class="ptag">Wav2Vec2</span>
-                <span class="ptag">ASVspoof</span>
-                <span class="ptag">Streamlit</span>
-                <span class="ptag">AI Safety</span>
-              </div>
-            </div>
-            <div class="ps-viz" aria-hidden="true">
-              <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="74" y="14" width="12" height="20" rx="6"/>
-                <path d="M66 30a14 14 0 0 0 28 0"/>
-                <path d="M80 44v6"/>
-                <path d="M70 50h20"/>
-                <path d="M14 70c8-14 16-14 24 0s16 14 24 0 16-14 24 0 16 14 24 0 16-14 22 0"/>
-                <path d="M14 84c8-10 16-10 24 0s16 10 24 0 16-10 24 0 16 10 24 0 16-10 22 0" stroke-dasharray="3 3"/>
-              </svg>
-            </div>
-            <div class="ps-go"><span>view</span><span class="arr">→</span></div>
-          </a>
-
-          <a href="https://github.com/anthonyrodrigues443/Legal-Contract-Analyzer" target="_blank" class="pstrip reveal d2">
-            <div class="ps-idx">/ 06</div>
-            <div class="ps-info">
-              <div class="ps-title-row">
-                <h3 class="ps-title">Legal Contract Analyzer</h3>
-              </div>
-              <p class="ps-desc">Clause detection on real commercial contracts (CUAD). A per-clause LightGBM on TF-IDF trigrams matches published RoBERTa-large (0.647 vs 0.650 macro-F1) at 9 ms per contract, 300x faster than a frontier LLM. An earlier 0.716 turned out to be a test-set leak, so the repo ships the honest number.</p>
-              <div class="ps-tags">
-                <span class="ptag">LightGBM</span>
-                <span class="ptag">TF-IDF</span>
-                <span class="ptag">CUAD</span>
-                <span class="ptag">Legal AI</span>
-              </div>
-            </div>
-            <div class="ps-viz" aria-hidden="true">
-              <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="50" y="18" width="72" height="68" rx="3"/>
-                <rect x="44" y="22" width="72" height="68" rx="3" fill="var(--bg-3)"/>
-                <path d="M54 36h56"/>
-                <path d="M54 46h40"/>
-                <path d="M54 58h56" stroke-width="3"/>
-                <path d="M54 68h48"/>
-                <path d="M54 78h32"/>
-                <path d="M48 54v8M48 54l-3 3M48 62l-3-3"/>
-              </svg>
-            </div>
-            <div class="ps-go"><span>view</span><span class="arr">→</span></div>
-          </a>
-        </div>
-
-        <a href="https://github.com/anthonyrodrigues443?tab=repositories" target="_blank" class="more-link reveal">
-          <span class="ml-txt">See all <em>36 repositories</em> on GitHub</span>
-          <span class="ml-meta">browse archive →</span>
+    <section class="section wrap" id="contact">
+      <div class="sec-head">
+        <span class="sec-num">04 / Contact</span>
+        <h2 class="sec-title">Get in <em>touch</em>.</h2>
+      </div>
+      <p class="c-sub reveal">
+        Open to AI engineer roles at early startups. Remote from Mumbai, working US-morning hours.
+        I usually reply within a day.
+      </p>
+      <div class="c-links reveal d1">
+        <a class="c-link" href="mailto:anthonyrodrigues443@gmail.com">
+          <span class="ll">Email</span><span class="vv">anthonyrodrigues443@gmail.com</span><span class="arr">↗</span>
         </a>
-      </section>
-
-      <!-- STACK -->
-      <section class="section" id="stack">
-        <div class="sec-head">
-          <div class="sec-titlewrap">
-            <span class="sec-num reveal">03 / toolbox</span>
-            <h2 class="sec-title reveal d1">The <em>stack</em>, no padding.</h2>
-          </div>
-          <span class="sec-aside reveal d2">tagged by where I've used it</span>
-        </div>
-
-        <div class="stack-grid">
-          <div class="stack-card reveal">
-            <h3>AI <em>·</em> ML</h3>
-            <div class="sub">// the model layer</div>
-            <ul>
-              <li>Python <small class="hot">5+ yrs</small></li>
-              <li>PyTorch · fine-tuning <small class="hot">in prod</small></li>
-              <li>Held-out evals <small class="hot">in prod</small></li>
-              <li>Ranking · recsys <small class="hot">in prod</small></li>
-              <li>LLM agents · MCP · evals <small>shipped</small></li>
-              <li>LightGBM · CatBoost <small>projects</small></li>
-              <li>GNNs · SHAP <small>projects</small></li>
-            </ul>
-          </div>
-          <div class="stack-card reveal d1">
-            <h3>Retrieval <em>·</em> Serving</h3>
-            <div class="sub">// the production layer</div>
-            <ul>
-              <li>Vector search · HNSW <small class="hot">in prod</small></li>
-              <li>Embedding models <small class="hot">in prod</small></li>
-              <li>Cross-encoder rerank <small class="hot">in prod</small></li>
-              <li>Triton · GPU serving <small class="hot">in prod</small></li>
-              <li>RAG · hybrid search <small>projects</small></li>
-              <li>FastAPI · Streamlit <small>projects</small></li>
-            </ul>
-          </div>
-          <div class="stack-card reveal d2">
-            <h3>Infra <em>·</em> Cloud</h3>
-            <div class="sub">// the ship layer</div>
-            <ul>
-              <li>GCP · Vertex AI · GKE <small class="hot">in prod</small></li>
-              <li>AWS · EC2 · S3 <small class="hot">in prod</small></li>
-              <li>Docker · Kubernetes <small class="hot">in prod</small></li>
-              <li>Airflow · Redis <small class="hot">in prod</small></li>
-              <li>MySQL · BigQuery <small class="hot">in prod</small></li>
-              <li>Git · CI/CD · pytest <small>daily</small></li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONTACT -->
-      <section class="section" id="contact">
-        <div class="sec-head">
-          <div class="sec-titlewrap">
-            <span class="sec-num reveal">04 / let's talk</span>
-            <h2 class="sec-title reveal d1">Get in <em>touch.</em></h2>
-          </div>
-          <span class="sec-aside reveal d2">replies fast · usually within 24h</span>
-        </div>
-
-        <div class="contact-row">
-          <div>
-            <h3 class="c-mega reveal">
-              Let's <em>make</em><br/>
-              something <em>loud.</em>
-            </h3>
-            <p class="c-sub reveal d1">Open to AI engineer roles at early startups. Remote from Mumbai, working US-morning hours.</p>
-          </div>
-
-          <div class="c-links reveal d2">
-            <a class="c-link" href="mailto:anthonyrodrigues443@gmail.com">
-              <span class="ll">Email</span>
-              <span class="vv">anthonyrodrigues443<em>@gmail.com</em></span>
-              <span class="arr">↗</span>
-            </a>
-            <a class="c-link" href="https://github.com/anthonyrodrigues443" target="_blank">
-              <span class="ll">GitHub</span>
-              <span class="vv">@<em>anthonyrodrigues443</em></span>
-              <span class="arr">↗</span>
-            </a>
-            <a class="c-link" href="https://linkedin.com/in/anthonyrodrigues443" target="_blank">
-              <span class="ll">LinkedIn</span>
-              <span class="vv">/in/<em>anthonyrodrigues443</em></span>
-              <span class="arr">↗</span>
-            </a>
-            <a class="c-link" href="https://pypi.org/project/iterate-ai/" target="_blank">
-              <span class="ll">PyPI</span>
-              <span class="vv">iterate-<em>ai</em></span>
-              <span class="arr">↗</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="footer">
-          <span>© 2026 Anthony Rodrigues · all rights reserved.</span>
-          <span>designed quiet · <em>Dossier v6</em> · Mumbai, IN</span>
-        </div>
-      </section>
-    </main>
-  </div>
+        <a class="c-link" href="https://github.com/anthonyrodrigues443" target="_blank" rel="noopener">
+          <span class="ll">GitHub</span><span class="vv">@anthonyrodrigues443</span><span class="arr">↗</span>
+        </a>
+        <a class="c-link" href="https://linkedin.com/in/anthonyrodrigues443" target="_blank" rel="noopener">
+          <span class="ll">LinkedIn</span><span class="vv">/in/anthonyrodrigues443</span><span class="arr">↗</span>
+        </a>
+        <a class="c-link" href="https://pypi.org/project/iterate-ai/" target="_blank" rel="noopener">
+          <span class="ll">PyPI</span><span class="vv">iterate-ai</span><span class="arr">↗</span>
+        </a>
+      </div>
+      <div class="footer">
+        <span>© 2026 Anthony Rodrigues</span>
+        <span>Mumbai, IN</span>
+      </div>
+    </section>
+  </main>
 
   <script>
-    // Reveal on scroll
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    (function () {
+      var reveals = document.querySelectorAll('.reveal');
+      function showAll() { reveals.forEach(function (el) { el.classList.add('in'); }); }
+      try {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !('IntersectionObserver' in window)) {
+        showAll();
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          window.__revealLive = true;   /* proves callbacks arrive; stands the 3s timer down */
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+          });
+        }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+        reveals.forEach(function (el) { io.observe(el); });
+      }
 
-    // Rail nav active state on scroll
-    const sections = ['hero', 'about', 'work', 'stack', 'contact']
-      .map(id => document.getElementById(id))
-      .filter(Boolean);
-    const navLinks = document.querySelectorAll('#rail-nav a');
-    const navIO = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          const id = e.target.id;
-          navLinks.forEach(a => a.classList.toggle('active', a.dataset.target === id));
-        }
-      });
-    }, { threshold: 0.3 });
-    sections.forEach(s => navIO.observe(s));
-
-    // Clock in top bar
-    const clock = document.getElementById('clock');
-    function tick() {
-      const d = new Date();
-      const opts = { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata', hour12: false };
-      clock.textContent = d.toLocaleTimeString('en-GB', opts) + ' IST';
-    }
-    tick(); setInterval(tick, 30000);
+      // Active section: fires when a section crosses the viewport middle, so it
+      // works for sections taller than the viewport (the old threshold could not).
+      var links = document.querySelectorAll('#topnav a');
+      var secs = ['about', 'work', 'stack', 'contact']
+        .map(function (id) { return document.getElementById(id); })
+        .filter(Boolean);
+      if ('IntersectionObserver' in window && links.length) {
+        var inBand = {};
+        var navIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { inBand[e.target.id] = e.isIntersecting; });
+          var current = null, i = 0;
+          for (; i < secs.length; i++) { if (inBand[secs[i].id]) { current = secs[i].id; break; } }
+          links.forEach(function (a) {
+            a.classList.toggle('active', current !== null && a.dataset.target === current);
+          });
+        }, { threshold: 0, rootMargin: '-45% 0px -45% 0px' });
+        secs.forEach(function (s) { navIO.observe(s); });
+      }
+      } catch (err) { showAll(); }
+    })();
   </script>
 </body>
 </html>
