@@ -44,10 +44,13 @@ header b{font-weight:600;letter-spacing:-.012em}
 nav{display:flex;gap:clamp(18px,2.4vw,32px);color:var(--soft)}
 nav a{padding:10px 0;transition:color .2s}
 nav a:hover{color:var(--ink)}
+nav span+span{display:none}
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,6vw,96px);align-items:center;padding-block:calc(clamp(36px,7vh,72px) + 19px) clamp(56px,10vh,104px)}
 .hero img{width:clamp(180px,17vw,230px);height:auto;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
 .hero p{margin-top:20px;max-width:31em;font-size:clamp(18px,1.45vw,21px);line-height:1.55}
+.hero p a{color:var(--green);font-weight:500;text-decoration:underline 1px #b5d0c3;text-underline-offset:4px;transition:text-decoration-color .2s}
+.hero p a:hover{text-decoration-color:currentColor}
 .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .btn{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:12px;background:var(--wash);font-size:16px;font-weight:500;transition:background .2s}
 .btn:hover{background:var(--line)}
@@ -155,6 +158,8 @@ nav a:hover{color:var(--ink)}
   .film{aspect-ratio:20/27}
   header b{display:none}
   nav{width:100%;justify-content:space-between;gap:8px;font-size:15px}
+  nav span{display:none}
+  nav span+span{display:inline}
   .more ul{grid-template-columns:minmax(0,1fr);gap:8px}
   .more a{min-height:60px;padding:9px 16px;font-size:clamp(15px,4.45vw,17px)}
   .cs{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -173,7 +178,7 @@ nav a:hover{color:var(--ink)}
   .btn{padding:0 16px}
 }
 @media (max-width:350px){
-  nav a:first-child{display:none}
+  nav{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media (max-width:350px){
@@ -186,13 +191,13 @@ nav a:hover{color:var(--ink)}
 </head>
 <body>
 <header><div class="wrap"><b><a href="#top">Anthony Rodrigues</a></b>
-<nav aria-label="Page"><a href="#projects">Projects</a><a href="#certificates">Certificates</a><a href="#stack">Tech stack</a><a href="#contact">Contact</a></nav></div></header>
+<nav aria-label="Page"><a href="#projects">Projects</a><a href="#certificates"><span>Certificates</span><span>Certs</span></a><a href="#stack"><span>Tech stack</span><span>Stack</span></a><a href="#contact">Contact</a><a href="assets/Anthony-Rodrigues-Resume.pdf" target="_blank" rel="noopener">Resume</a></nav></div></header>
 
 <main>
 <section class="hero wrap">
   <div>
     <h1>I’m Anthony Rodrigues, an AI engineer.</h1>
-    <p class="soft">I train models and build AI agents. I study AI and ML in Mumbai and work US hours. I’m open to remote roles at early startups.</p>
+    <p class="soft">I build and serve retrieval and ranking systems at <a href="https://www.keeper.ai/team/anthony-rodrigues" rel="noreferrer">Keeper</a>, a US matchmaking startup. I also train ML models and deploy them to production. In my own time I build AI agents. I study AI and ML in Mumbai and work US hours. I’m open to remote roles at early startups.</p>
     <div class="go"><a class="btn" href="mailto:anthonyrodrigues443@gmail.com">Email me</a><a class="btn" href="https://github.com/anthonyrodrigues443">GitHub</a><a class="btn" href="https://www.linkedin.com/in/anthonyrodrigues443/">LinkedIn</a></div>
   </div>
   <img src="assets/anthony.webp" width="460" height="460" alt="Anthony Rodrigues">
@@ -295,13 +300,13 @@ const root=document.documentElement;
 if(root.classList.contains('anim')){
   const soft='cubic-bezier(.2,.7,.2,1)',all=[...document.querySelectorAll('main h1,main h2,main p,.go a,.links a,.film,.more li,.cs li,main h3,.ts li')],left=new Set(all),moving=new Set();
   const words=(e,wait,step,rise)=>{
-    const text=e.textContent,node=e.firstChild,lines=[];let top;
-    if(e.childNodes.length!==1||node.nodeType!==3)return e.animate([{opacity:0,transform:`translateY(${rise})`},{opacity:1,transform:'none'}],{duration:700,delay:wait,easing:soft,fill:'backwards'});
-    for(const {0:w,index:at} of text.matchAll(/\S*?-(?=\w)|\S+/g)){const r=document.createRange();r.setStart(node,at);r.setEnd(node,at+w.length);const {top:y,left:x}=r.getBoundingClientRect();if(top===undefined||Math.abs(y-top)>6){lines.push([]);top=y}lines.at(-1).push([w,x,/\s/.test(text[at+w.length])?text[at+w.length]:''])}
+    const kids=[...e.childNodes],walk=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),lines=[];let top,n;
+    while(n=walk.nextNode()){const text=n.data,link=n.parentNode===e?0:n.parentNode;
+      for(const {0:w,index:at} of text.matchAll(/\S*?-(?=\w)|\S+/g)){const r=document.createRange();r.setStart(n,at);r.setEnd(n,at+w.length);const {top:y,left:x}=r.getBoundingClientRect();if(top===undefined||Math.abs(y-top)>6){lines.push([]);top=y}lines.at(-1).push([w,x,/\s/.test(text[at+w.length])?text[at+w.length]:'',link])}}
     e.textContent='';let i=0,last;const spans=[];
-    for(const l of lines){const row=document.createElement('span');row.className='ln';l.forEach(([w,x,gap])=>{const s=document.createElement('span');s.className='wd';s.textContent=w;row.append(s,gap);spans.push([s,x]);last=s.animate([{opacity:0,transform:`translateY(${rise})`},{opacity:1,transform:'none'}],{duration:700,delay:wait+i++*step,easing:soft,fill:'backwards'})});e.append(row,' ')}
+    for(const l of lines){const row=document.createElement('span');row.className='ln';l.forEach(([w,x,gap,link])=>{const s=document.createElement('span'),box=link?link.cloneNode(false):s;s.className='wd';s.textContent=w;if(link)box.append(s);row.append(box,gap);spans.push([s,x]);last=s.animate([{opacity:0,transform:`translateY(${rise})`},{opacity:1,transform:'none'}],{duration:700,delay:wait+i++*step,easing:soft,fill:'backwards'})});e.append(row,' ')}
     spans.map(([s,x])=>[s,x-s.getBoundingClientRect().left]).forEach(([s,d])=>{s.style.left=d+'px'});
-    const done=()=>{if(moving.delete(done))e.textContent=text};moving.add(done);last.onfinish=done;
+    const done=()=>{if(moving.delete(done))e.replaceChildren(...kids)};moving.add(done);last.onfinish=done;
   };
   const show=(e,wait,still)=>{
     if(!left.delete(e))return;eye.unobserve(e);e.classList.add('in');if(still)return;
