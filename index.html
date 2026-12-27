@@ -49,13 +49,13 @@ nav span+span{display:none}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,6vw,96px);align-items:center;padding-block:calc(clamp(36px,7vh,72px) + 19px) clamp(56px,10vh,104px)}
 .hero img{width:clamp(180px,17vw,230px);height:auto;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
 .hero p{margin-top:20px;max-width:31em;font-size:clamp(18px,1.45vw,21px);line-height:1.55}
-.hero p a{color:var(--green);font-weight:500;text-decoration:underline 1px #b5d0c3;text-underline-offset:4px;transition:text-decoration-color .2s}
-.hero p a:hover{text-decoration-color:currentColor}
+:is(.hero,.row) p a{color:var(--green);font-weight:500;text-decoration:underline 1px #b5d0c3;text-underline-offset:4px;transition:text-decoration-color .2s}
+:is(.hero,.row) p a:hover{text-decoration-color:currentColor}
 .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .btn{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:12px;background:var(--wash);font-size:16px;font-weight:500;transition:background .2s}
 .btn:hover{background:var(--line)}
 
-.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:clamp(32px,4.6vw,68px);align-items:start;margin-bottom:clamp(64px,9vw,120px)}
+.row{--g:clamp(32px,4.6vw,68px);display:grid;grid-template-columns:minmax(0,1fr) min(748px,(100% - var(--g))*9/13);gap:var(--g);align-items:start;margin-bottom:clamp(64px,9vw,120px)}
 .row>div:first-child{padding-top:clamp(0px,1.8vw,27px)}
 .row p{margin-top:14px}
 .links{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:14px;font-weight:500}
@@ -65,7 +65,7 @@ nav span+span{display:none}
 .film img,.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film button{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:none;cursor:pointer}
 .film button:focus-visible{outline-offset:-3px}
-.film svg{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;opacity:0;transition:opacity .25s}
+.film svg{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;opacity:0;transition:opacity .25s;filter:drop-shadow(0 2px 8px rgba(29,36,34,.28))}
 .film.still svg{opacity:1}
 
 .more h2{padding-top:calc(36px - .59em)}
@@ -211,7 +211,7 @@ nav span+span{display:none}
     <p class="soft">v0.7 is out. I’m building toward v1.0.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/Autonomous-ML-And-LLM-Iteration-Agent">See the code</a><a href="https://pypi.org/project/iterate-ai/">Install it</a></div>
   </div>
-  <div class="film" data-film="iterate"><picture><source media="(max-width:640px)" srcset="assets/iterate-phone.webp"><img src="assets/iterate.webp" width="1600" height="1000" alt="Iterate AI. Coming in v1.0: you say what you want in one line, and it finds your data. Shipped in v0.7: it prices each model first, then trains the model you can afford. In a real run it got 96.6% of new satellite photos right, up from 95.0%, for about $36 a month."></picture></div>
+  <div class="film" data-film="iterate"><picture><source media="(max-width:640px)" srcset="assets/iterate-phone.webp"><img src="assets/iterate.webp" width="1600" height="1000" alt="Iterate AI. You say what you want in one line. It collects what your company knows from your database, Slack, Linear, Notion, other MCP servers and past runs, and organizes what matters. That part is the goal. Then it prices each model and trains the one you can afford, which works today. In a real run it got 96.6% of new satellite photos right, up from 95.0%, for about $36 a month."></picture></div>
 </section>
 
 <section class="row">
@@ -221,17 +221,17 @@ nav span+span{display:none}
     <p class="soft">Most guides say to add a reranker. I tested four, and they made 10 of 12 tests worse, so I left it out.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/RAG-Pipeline-Optimizer">See the code</a></div>
   </div>
-  <div class="film" data-film="rag"><picture><source media="(max-width:640px)" srcset="assets/rag-phone.webp"><img src="assets/rag.webp" width="1600" height="1000" alt="RAG Pipeline Optimizer. You ask a money question, it searches 57,638 finance posts, and it answers with its sources. Its search scores 0.399 on nDCG@10. Keyword search scores 0.218."></picture></div>
+  <div class="film" data-film="rag"><picture><source media="(max-width:640px)" srcset="assets/rag-phone.webp"><img src="assets/rag.webp" width="1600" height="1000" alt="RAG Pipeline Optimizer. You ask a money question. An LLM writes four rough guesses at the answer. They are mixed with the question into one vector, 70% question, which searches all 57,638 finance posts. The reranker was tested and left out. The best five posts go to the LLM, which answers only from them and shows its source. Its search scores 0.433 on nDCG@10. Keyword search scores 0.239, so it is 81% better."></picture></div>
 </section>
 
 <section class="row">
   <div>
     <h2>Fraud Detection</h2>
     <p class="soft">It learns how each card is normally used, so most of its alerts are now real fraud.</p>
-    <p class="soft">Built with Mark Rodrigues, on 1M+ simulated payments.</p>
+    <p class="soft">Built with <a href="https://www.linkedin.com/in/markrodrigues07/">Mark Rodrigues</a>, on 1M+ simulated payments.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/Fraud-Detection-System">See the code</a></div>
   </div>
-  <div class="film" data-film="fraud"><picture><source media="(max-width:640px)" srcset="assets/fraud-phone.webp"><img src="assets/fraud.webp" width="1600" height="1000" alt="Fraud Detection. Before, 31 of 100 alerts were real fraud. Now 93 of 100 are, and it still catches 95% of the fraud."></picture></div>
+  <div class="film" data-film="fraud"><picture><source media="(max-width:640px)" srcset="assets/fraud-phone.webp"><img src="assets/fraud.webp" width="1600" height="1000" alt="Fraud Detection. The data was 1M+ single payments, and most fraud alerts were false: precision was 31%. So I built a pipeline that rebuilds each card’s past. It groups the payments by card, looks back from 1 hour to 7 days, and turns that into 22 signals: how often the card pays, and its usual amount, time, place and shops. The same signals lifted all three models. When catching 95% of the fraud, precision went from 31% to 93% with CatBoost, from 25% to 88% with XGBoost and from 22% to 81% with a random forest."></picture></div>
 </section>
 
 <section class="row more">
