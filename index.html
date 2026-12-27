@@ -207,8 +207,10 @@ nav span+span{display:none}
 <section class="row">
   <div>
     <h2>Iterate AI</h2>
-    <p class="soft">An AI agent that runs ML experiments on its own, then picks the best model you can afford to run.</p>
-    <p class="soft">v0.7 is out. I’m building toward v1.0.</p>
+    <p class="soft">A team of AI agents that finds a better model for you. You give it your data and a monthly budget.</p>
+    <p class="soft">One agent plans, one looks for ideas in papers, one writes and runs the code, one checks for mistakes and one sums up what was learned. Ordinary code scores every try, so the agents can’t grade themselves.</p>
+    <p class="soft">At the end you get the best model you can afford to run. It works for tables, photos and LLM prompts.</p>
+    <p class="soft">v0.7 is out. I’m building toward v1.0, where one sentence from you is enough to start.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/Autonomous-ML-And-LLM-Iteration-Agent">See the code</a><a href="https://pypi.org/project/iterate-ai/">Install it</a></div>
   </div>
   <div class="film" data-film="iterate"><picture><source media="(max-width:640px)" srcset="assets/iterate-phone.webp"><img src="assets/iterate.webp" width="1600" height="1000" alt="Iterate AI. You say what you want in one line. It collects what your company knows from your database, Slack, Linear, Notion, other MCP servers and past runs, and organizes what matters. That part is the goal. Then it prices each model and trains the one you can afford, which works today. In a real run it got 96.6% of new satellite photos right, up from 95.0%, for about $36 a month."></picture></div>
@@ -217,8 +219,9 @@ nav span+span{display:none}
 <section class="row">
   <div>
     <h2>RAG Pipeline Optimizer</h2>
-    <p class="soft">Ask a money question and it answers from 57,638 finance posts, with its sources.</p>
-    <p class="soft">Most guides say to add a reranker. I tested four, and they made 10 of 12 tests worse, so I left it out.</p>
+    <p class="soft">Ask a money question in plain words. It searches 57,638 finance posts, picks the best few and answers only from those, with its sources.</p>
+    <p class="soft">The hard part is finding the right posts, because people ask and answer in different words. So an LLM first writes a few rough answers, and the search looks for posts that match those as well as your question.</p>
+    <p class="soft">Most guides also add a reranker, a second model that re-sorts the results. I tested four, and most of the time they made the search worse, so I left it out.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/RAG-Pipeline-Optimizer">See the code</a></div>
   </div>
   <div class="film" data-film="rag"><picture><source media="(max-width:640px)" srcset="assets/rag-phone.webp"><img src="assets/rag.webp" width="1600" height="1000" alt="RAG Pipeline Optimizer. You ask a money question. An LLM writes four rough guesses at the answer. They are mixed with the question into one vector, 70% question, which searches all 57,638 finance posts. The reranker was tested and left out. The best five posts go to the LLM, which answers only from them and shows its source. Its search scores 0.433 on nDCG@10. Keyword search scores 0.239, so it is 81% better."></picture></div>
@@ -227,7 +230,8 @@ nav span+span{display:none}
 <section class="row">
   <div>
     <h2>Fraud Detection</h2>
-    <p class="soft">It learns how each card is normally used, so most of its alerts are now real fraud.</p>
+    <p class="soft">One payment on its own says little about fraud. You need to know what is normal for that card.</p>
+    <p class="soft">So I built a pipeline that looks back at what a card did before every payment: how often it pays, and its usual amount, time, place and shops. The model then flags the payments that don’t fit.</p>
     <p class="soft">Built with <a href="https://www.linkedin.com/in/markrodrigues07/">Mark Rodrigues</a>, on 1M+ simulated payments.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/Fraud-Detection-System">See the code</a></div>
   </div>
