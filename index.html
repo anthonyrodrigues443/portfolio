@@ -208,8 +208,8 @@ nav span+span{display:none}
   <div>
     <h2>Iterate AI</h2>
     <p class="soft">A team of AI agents that finds a better model for you. You give it your data and a monthly budget.</p>
-    <p class="soft">One agent plans, one looks for ideas in papers, one writes and runs the code, one checks for mistakes and one sums up what was learned. Ordinary code scores every try, so the agents can’t grade themselves.</p>
-    <p class="soft">At the end you get the best model you can afford to run. It works for tables, photos and LLM prompts.</p>
+    <p class="soft">One agent plans, one looks for ideas in papers, one writes and runs the code, one checks that the score can be trusted and one sums up what was learned. Ordinary code scores every try, so the agents can’t grade themselves.</p>
+    <p class="soft">At the end you get the best model it found that fits your budget. It works for tables, photos and LLM prompts.</p>
     <p class="soft">v0.7 is out. I’m building toward v1.0, where one sentence from you is enough to start.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/Autonomous-ML-And-LLM-Iteration-Agent">See the code</a><a href="https://pypi.org/project/iterate-ai/">Install it</a></div>
   </div>
@@ -220,7 +220,7 @@ nav span+span{display:none}
   <div>
     <h2>RAG Pipeline Optimizer</h2>
     <p class="soft">Ask a money question in plain words. It searches 57,638 finance posts, picks the best few and answers only from those, with its sources.</p>
-    <p class="soft">The hard part is finding the right posts, because people ask and answer in different words. So an LLM first writes a few rough answers, and the search looks for posts that match those as well as your question.</p>
+    <p class="soft">The right posts are hard to find, because people ask and answer in different words. So it searches by meaning, and an LLM first writes a few rough answers to point the search the right way.</p>
     <p class="soft">Most guides also add a reranker, a second model that re-sorts the results. I tested four, and most of the time they made the search worse, so I left it out.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/RAG-Pipeline-Optimizer">See the code</a></div>
   </div>
@@ -230,8 +230,8 @@ nav span+span{display:none}
 <section class="row">
   <div>
     <h2>Fraud Detection</h2>
-    <p class="soft">One payment on its own says little about fraud. You need to know what is normal for that card.</p>
-    <p class="soft">So I built a pipeline that looks back at what a card did before every payment: how often it pays, and its usual amount, time, place and shops. The model then flags the payments that don’t fit.</p>
+    <p class="soft">Some fraud looks fine until you know what is normal for that card.</p>
+    <p class="soft">So I built a pipeline that looks back at what a card did before every payment: how often it pays, and its usual amount, time, place and shops. With that, the model learns what fraud looks like.</p>
     <p class="soft">Built with <a href="https://www.linkedin.com/in/markrodrigues07/">Mark Rodrigues</a>, on 1M+ simulated payments.</p>
     <div class="links"><a href="https://github.com/anthonyrodrigues443/Fraud-Detection-System">See the code</a></div>
   </div>
