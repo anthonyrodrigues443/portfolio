@@ -229,20 +229,20 @@ nav span+span{display:none}
 
 <section class="row">
   <div>
-    <h2>Fraud Detection</h2>
-    <p class="soft">Some fraud looks fine until you know what is normal for that card.</p>
-    <p class="soft">So I built a pipeline that looks back at what a card did before every payment: how often it pays, and its usual amount, time, place and shops. With that, the model learns what fraud looks like.</p>
-    <p class="soft">Built with <a href="https://www.linkedin.com/in/markrodrigues07/">Mark Rodrigues</a>, on 1M+ simulated payments.</p>
-    <div class="links"><a href="https://github.com/anthonyrodrigues443/Fraud-Detection-System">See the code</a></div>
+    <h2>Deepfake Audio Detection</h2>
+    <p class="soft">Give it a voice clip and it tells you if a person or a machine is speaking.</p>
+    <p class="soft">My first model got every test clip right, which looked too good. It had leaned on how the files were saved, so I started over.</p>
+    <p class="soft">Now it learns from pairs. A machine re-&NoBreak;makes every real training clip: same person, same words, same room. Between the two, the only thing left to learn is the trace the machine leaves.</p>
+    <div class="links"><a href="https://github.com/anthonyrodrigues443/Deepfake-Audio-Detection">See the code</a></div>
   </div>
-  <div class="film" data-film="fraud"><picture><source media="(max-width:640px)" srcset="assets/fraud-phone.webp"><img src="assets/fraud.webp" width="1600" height="1000" alt="Fraud Detection. The data was 1M+ single payments, and most fraud alerts were false: precision was 31%. So I built a pipeline that rebuilds each card’s past. It groups the payments by card, looks back from 1 hour to 7 days, and turns that into 22 signals: how often the card pays, and its usual amount, time, place and shops. The same signals lifted all three models. When catching 95% of the fraud, precision went from 31% to 93% with CatBoost, from 25% to 88% with XGBoost and from 22% to 81% with a random forest."></picture></div>
+  <div class="film" data-film="audio"><picture><source media="(max-width:640px)" srcset="assets/audio-phone.webp"><img src="assets/audio.webp" width="1600" height="1000" alt="Deepfake Audio Detection. Real voice, or AI? This tells you which. My first model got all 374 test clips right, but it leaned on a shortcut: real clips were 44.1 kHz files and AI clips were 16 kHz. With the AI clips saved at 44.1 kHz too, it missed 120 of 187. So I made a fake twin of every real training clip, with the same person, words and room. Only the machine’s trace is different. On clips it had never heard, it gets 96.7% balanced accuracy on 3,973 In-the-Wild clips and 85.8% on 5,053 DEEP-VOICE clips. The old shortcut gets 56.7% and 39.4%, and 50% is guessing. It still misses about 1 in 4 fakes in DEEP-VOICE."></picture></div>
 </section>
 
 <section class="row more">
   <h2>More projects</h2>
   <ul>
+    <li><a href="https://github.com/anthonyrodrigues443/Fraud-Detection-System">Fraud Detection<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></li>
     <li><a href="https://github.com/anthonyrodrigues443/Robotic-Grasp-Prediction">Robotic Grasp Prediction<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></li>
-    <li><a href="https://github.com/anthonyrodrigues443/Deepfake-Audio-Detection">Deepfake Audio Detection<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></li>
     <li><a href="https://github.com/anthonyrodrigues443/Legal-Contract-Analyzer">Legal Contract Analyzer<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></li>
     <li><a href="https://github.com/anthonyrodrigues443?tab=repositories">See the rest on GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a></li>
   </ul>
